@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contacts App</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #f0f4f8;
+        color: #1e293b;
+      }
+
+      header {
+        background: #1e2d4a;
+        color: white;
+        padding: 14px 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      header .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      header .logo-icon {
+        background: #2e5baa;
+        border-radius: 8px;
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+      }
+
+      header .badge {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .container {
+        max-width: 820px;
+        margin: 28px auto;
+        padding: 0 18px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 22px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 18px;
+      }
+
+      .card-title svg {
+        color: #2e5baa;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .form-grid-bottom {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 5px;
+      }
+
+      .field input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        color: #1e293b;
+        background: #f8fafc;
+        transition: border-color 0.15s;
+      }
+
+      .field input:focus {
+        outline: none;
+        border-color: #2e5baa;
+        background: white;
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .btn {
+        padding: 9px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.87rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          background 0.15s,
+          opacity 0.15s;
+      }
+
+      .btn-primary {
+        background: #1e2d4a;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #162238;
+      }
+
+      .btn-cancel {
+        background: white;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+      }
+
+      .btn-cancel:hover {
+        background: #f8fafc;
+      }
+
+      #msg {
+        font-size: 0.82rem;
+        color: #16a34a;
+        min-height: 18px;
+      }
+
+      #msg.error {
+        color: #ef4444;
+      }
+
+      /* Contact list */
+      .list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .list-title {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      .count-badge {
+        background: #e8edf5;
+        color: #2e5baa;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border-radius: 20px;
+        padding: 2px 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+
+      thead tr {
+        border-bottom: 1px solid #e2e8f0;
+      }
+
+      th {
+        text-align: left;
+        padding: 8px 10px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #2e5baa;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+        vertical-align: middle;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr:hover td {
+        background: #f8fafc;
+      }
+
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .name-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 500;
+      }
+
+      .email-pill {
+        background: #eef2fb;
+        color: #2e5baa;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .action-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        transition: background 0.15s;
+        color: #64748b;
+      }
+
+      .action-btn:hover {
+        background: #f1f5f9;
+      }
+
+      .action-btn.del:hover {
+        background: #fef2f2;
+        color: #ef4444;
+        border-color: #fecaca;
+      }
+
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .empty {
+        text-align: center;
+        color: #94a3b8;
+        padding: 30px;
+        font-size: 0.9rem;
+      }
+
+      /* Avatar colors */
+      .av-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .av-green {
+        background: #dcfce7;
+        color: #16a34a;
+      }
+      .av-amber {
+        background: #fef3c7;
+        color: #d97706;
+      }
+      .av-rose {
+        background: #ffe4e6;
+        color: #e11d48;
+      }
+      .av-purple {
+        background: #ede9fe;
+        color: #7c3aed;
+      }
+      .av-teal {
+        background: #ccfbf1;
+        color: #0d9488;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <div class="logo-icon">📋</div>
+        Contacts App
+      </div>
+      <span class="badge" id="header-count">0 contactos</span>
+    </header>
+
+    <div class="container">
+      <div class="card">
+        <div class="card-title">
+          <svg
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+          <span id="form-title">Nuevo contacto</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Nombre *</label>
+            <input id="name" placeholder="Ana Torres" />
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input id="email" placeholder="ana@email.com" />
+          </div>
+          <div class="field">
+            <label>Teléfono</label>
+            <input id="phone" placeholder="+51 987 654 321" />
+          </div>
+        </div>
+
+        <div class="form-grid-bottom">
+          <div class="field">
+            <label>Dirección</label>
+            <input id="address" placeholder="Miraflores, Lima" />
+          </div>
+          <div></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveContact()">
+            <svg
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+              />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Guardar
+          </button>
+          <button class="btn btn-cancel" onclick="cancelEdit()">
+            Cancelar
+          </button>
+          <span id="msg"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <span class="list-title">Lista de contactos</span>
+          <span class="count-badge" id="list-count">0</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Teléfono</th>
+              <th>Dirección</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const API = "http://localhost:3000/api/contacts";
+      let editId = null;
+
+      const AVATAR_COLORS = [
+        "av-blue",
+        "av-green",
+        "av-amber",
+        "av-rose",
+        "av-purple",
+        "av-teal",
+      ];
+
+      function getAvatarClass(name) {
+        let sum = 0;
+        for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+        return AVATAR_COLORS[sum % AVATAR_COLORS.length];
+      }
+
+      function initials(name) {
+        return name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join("");
+      }
+
+      function esc(v) {
+        return (v || "").replace(/'/g, "\\'");
+      }
+
+      async function load() {
+        const res = await fetch(API);
+        const contacts = await res.json();
+        const tbody = document.getElementById("tbody");
+        const count = contacts.length;
+
+        document.getElementById("list-count").textContent = count;
+        document.getElementById("header-count").textContent =
+          count + " contacto" + (count !== 1 ? "s" : "");
+
+        if (!count) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" class="empty">Sin contactos aún</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = contacts
+          .map((c) => {
+            const av = getAvatarClass(c.name);
+            const ini = initials(c.name);
+            return `
+      <tr>
+        <td>
+          <div class="name-cell">
+            <div class="avatar ${av}">${ini}</div>
+            ${c.name}
+          </div>
+        </td>
+        <td>${c.email ? `<span class="email-pill">${c.email}</span>` : '<span style="color:#cbd5e1">-</span>'}</td>
+        <td>${c.phone || '<span style="color:#cbd5e1">-</span>'}</td>
+        <td>${c.address || '<span style="color:#cbd5e1">-</span>'}</td>
+        <td>
+          <div class="actions">
+            <button class="action-btn" title="Editar" onclick="editContact(${c.id},'${esc(c.name)}','${esc(c.email)}','${esc(c.phone)}','${esc(c.address)}')">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="action-btn del" title="Eliminar" onclick="deleteContact(${c.id})">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+          })
+          .join("");
+      }
+
+      async function saveContact() {
+        const body = {
+          name: document.getElementById("name").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          phone: document.getElementById("phone").value.trim(),
+          address: document.getElementById("address").value.trim(),
+        };
+        if (!body.name) {
+          showMsg("El nombre es requerido", true);
+          return;
+        }
+
+        const url = editId ? `${API}/${editId}` : API;
+        const method = editId ? "PUT" : "POST";
+        await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+        showMsg(editId ? "Contacto actualizado ✅" : "Contacto creado ✅");
+        cancelEdit();
+        load();
+      }
+
+      function editContact(id, name, email, phone, address) {
+        editId = id;
+        document.getElementById("name").value = name;
+        document.getElementById("email").value = email === "-" ? "" : email;
+        document.getElementById("phone").value = phone === "-" ? "" : phone;
+        document.getElementById("address").value =
+          address === "-" ? "" : address;
+        document.getElementById("form-title").textContent = "Editar contacto";
+      }
+
+      function cancelEdit() {
+        editId = null;
+        ["name", "email", "phone", "address"].forEach(
+          (id) => (document.getElementById(id).value = ""),
+        );
+        document.getElementById("form-title").textContent = "Nuevo contacto";
+      }
+
+      async function deleteContact(id) {
+        if (!confirm("¿Eliminar contacto?")) return;
+        await fetch(`${API}/${id}`, { method: "DELETE" });
+        load();
+      }
+
+      function showMsg(text, isError = false) {
+        const el = document.getElementById("msg");
+        el.textContent = text;
+        el.className = isError ? "error" : "";
+        setTimeout(() => (el.textContent = ""), 3000);
+      }
+
+      load();
+    </script>
+  </body>
+</html>
